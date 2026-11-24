@@ -15,6 +15,7 @@ Use CloseCore MCP for close data and workflow changes. `CloseCore:tool_name` mea
 - If the user selects all entities, tell them the analysis may take a little longer and begin immediately. Do not ask for another confirmation.
 - Never construct a period value from the user's wording. Use the returned `slug` for task-list `periods`, storage `period_slug`, `get_standard_report.period_slug`, and `get_report_data.period_month`. Use the returned `month` for date-valued Flux `period_month` inputs.
 - Ask the user to choose among ambiguous matches before mutation. Read the current item first and report the mutation's returned result.
+- Each connection works in one CloseCore organization. When the user asks to work in another organization, or a tool says the organization is not available, is not selected, or does not have the MCP connector, call `CloseCore:list_customers`, let the user choose, then call `CloseCore:switch_customer` and tell them which organization you switched to. Never switch organizations on your own.
 - On connection, authentication, scope, or permission failure, give the exact error and ask the user to connect or re-authenticate. Do not switch data sources silently.
 
 ## Present results
@@ -35,6 +36,7 @@ For normal close work, omit database row IDs, audit-log IDs, payload commentary,
 
 | Goal | Tool sequence |
 | --- | --- |
+| Organization | `get_connection_context` for the current one; `list_customers` -> `switch_customer` to change it |
 | Supporting IDs | `list_projects`, `list_task_folders`, `list_assignable_users`, `list_tags` |
 | Checklist | `list_checklist_items` -> `save_checklist_items` |
 | Reconciliation | `list_reconciliations` -> `save_reconciliation` |
