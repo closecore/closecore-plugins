@@ -41,6 +41,7 @@ For normal close work, omit database row IDs, audit-log IDs, payload commentary,
 | Checklist | `list_checklist_items` -> `save_checklist_items` |
 | Reconciliation | `list_reconciliations` -> `save_reconciliation` |
 | Agent task | `list_agent_tasks` -> `get_agent_task` -> `get_agent_task_run` -> `send_agent_task_feedback` -> `rerun_agent_task_run`; `save_agent_task` after the `author-agent-task` skill; `save_agent_task_memory` to correct a recurring task's memory |
+| Test a draft agent task | `create_task_training_workspace` -> `copy_task_training_files` -> `update_task_training_workspace` -> `start_task_training_run` -> `get_task_training_run`, as "Test a draft agent task" below describes |
 | Own-agent task (`run_by: own_agent`) | The `list-agent-tasks` skill to list the user's tasks; the `run-agent-tasks` skill to run one or take it over |
 | Journal entry task | `list_journal_entry_items` (read-only in MCP) |
 | Link ERP journal entries | Find the task -> `search_journal_entries` (not for Sage Intacct; use `JOURNAL:NUMBER` names) -> one `link_journal_entry` call with every entry, or `unlink_journal_entry` |
@@ -72,7 +73,7 @@ After the entity and period are selected:
 
 Task lists contain only note summaries. Use `get_review_notes` before replying or resolving. Create a reply with `previous_note_id`; update the exact note ID for content, assignment, tags, or status.
 
-Storage returns metadata and nullable `cloud_url`, not contents. Verify name, path, and document type; narrow multiple matches or ask. If no result matches, retry with a shorter identifying term. Give an available link and ask the user to drag the file into the session. Otherwise report that no link exists. Never claim MCP downloaded or parsed it.
+Storage returns metadata and nullable `cloud_url`, not contents. Verify name, path, and document type; narrow multiple matches or ask. If no result matches, retry with a shorter identifying term. When you need the contents yourself, give an available link and ask the user to drag the file into the session; otherwise report that no link exists. Never claim MCP downloaded or parsed it. A draft agent task that CloseCore's agent runs needs only the file's name and folder, because the agent reads the file during the run.
 
 ## Reports
 
@@ -99,12 +100,22 @@ Load the `author-agent-task` skill first and follow it; never draft an agent tas
 
 1. Find the entity and, in the period the user chooses, the folder.
 2. Draft the description, steps and settings with that skill.
-3. Confirm them with the user, warning that a save takes effect at once: an automatic trigger can start a run.
-4. Call `save_agent_task` once per task, with `agent_task_item_id` from `list_agent_tasks` for an edit and `apply_to` set to `template_and_item` when future periods change too; send every list it takes (`steps`, `dependencies`, `email_recipients`, `assignees`, `tags`) complete.
+3. For a new task CloseCore's agent runs, offer a test first ("Test a draft agent task" below). A tested draft becomes the task when its workspace is published, so after publishing, use `save_agent_task` only for an edit to that task.
+4. Confirm them with the user, warning that a save takes effect at once: an automatic trigger can start a run.
+5. Call `save_agent_task` once per task, with `agent_task_item_id` from `list_agent_tasks` for an edit and `apply_to` set to `template_and_item` when future periods change too; send every list it takes (`steps`, `dependencies`, `email_recipients`, `assignees`, `tags`) complete.
 
 `run_by` sets who runs a task: `closecore` for CloseCore's agent (the default when the organization has it) or `own_agent` for the preparer's own Claude through this connector. An own-agent task needs a person as preparer, always starts manually and has no web access or email settings; the save refuses other values for them. `run_by` is set when the task is created and can't change; to have the other agent run a task, create a new one.
 
 To read a recurring task's memory, the notes the agent keeps between runs, call `get_agent_task`. Correct it only by removing wrong lines: show the user the lines you will remove and wait for a yes, then call `save_agent_task_memory` with the task's `agent_task_template_id` (returned by `get_agent_task`) and the whole corrected text, because the call replaces everything stored; put permanent instructions in the task description instead, because the agent rewrites its memory after every run.
+
+## Test a draft agent task
+
+A test runs CloseCore's agent on a draft in a training workspace, against the real files and ERP, without creating a recurring task. It answers the questions about the data that `author-agent-task` hands back, so the user sees results instead of supplying files.
+
+1. `create_task_training_workspace` with the subsidiary, the task's folder template and a test period whose inputs already exist, then `update_task_training_workspace` with the draft.
+2. A test reads its workspace, which stands in for the task folder, and the folder template's earlier periods. Copy the test period's work folder into the workspace with `copy_task_training_files` and `folder_ids`: each file keeps its path below the work folder, and agent folders are skipped. Use `document_ids` for single files from elsewhere. A step that looks for a file in the task folder and its subfolders then finds it in a test and in a live run alike.
+3. `start_task_training_run`, then follow it with `get_task_training_run`. Answer its questions with `answer_task_training_run`, passing on only the user's words.
+4. Report what the test found and the step changes it suggests, revise the draft with `author-agent-task`, and test again until the user is satisfied. When the user asks to publish, confirm the assignees and start mode first, warning that with a date trigger runs start without anyone starting them; `publish_task_training_workspace` then turns the draft into the recurring task. A description longer than the draft's 300 characters goes in afterward with `save_agent_task`, so keep every instruction in the steps, which the test runs.
 
 ## Run agent tasks
 

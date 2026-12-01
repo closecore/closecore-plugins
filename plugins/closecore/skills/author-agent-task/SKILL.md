@@ -1,13 +1,13 @@
 ---
 name: author-agent-task
-description: Use whenever an agent task's description or steps are written or revised, for an import workbook or for a direct save through the CloseCore connector. Covers the interview, human steps, skill mentions and the agent's limits. Not for checklist or reconciliation rows and not for running tasks.
+description: Use whenever an agent task's description or steps are written or revised, including automating work people do by hand today, for an import workbook or for a direct save through the CloseCore connector. Covers the interview, human steps, skill mentions, test runs and the agent's limits. Not for checklist or reconciliation rows and not for running tasks.
 ---
 
 # Author a CloseCore agent task
 
 Unless a task is set to run by **Your own agent**, CloseCore's agent is the preparer on every run of an agent task. It works the steps strictly in order through specialists that read the ERP, work with files, read close data or (with web access on) look up public reference data, and asks in the task's conversation instead of guessing; people sign off before its files reach their work folder. For a task its preparer's own agent runs (`run_by: own_agent`), "Steps for the preparer's own agent" below takes the place of the skill mentions and input channels the sections before it describe.
 
-This skill writes the description and steps and hands them back; it saves nothing. `references/boundary-and-skills.md` holds the boundary, the skill distinctions and the input channels, and `references/archetypes.md` the human-step phrasing and five skeletons.
+This skill writes the description and steps and hands them back; it saves nothing. `references/boundary-and-skills.md` holds the boundary, the skill distinctions and the input channels, and `references/archetypes.md` the human-step phrasing and six skeletons.
 
 ## Before drafting: look up the customer's setup
 
@@ -18,13 +18,20 @@ Through the connector, call:
 3. `list_task_folders`: the task folders, and which are restricted.
 4. `list_agent_tasks` for the period (slug from `list_periods`): existing tasks to borrow from and not duplicate.
 5. `list_assignable_users`: who can prepare or review, by email.
-6. `list_accounts`, when a step touches accounts.
+6. `list_accounts`, when a step touches accounts, and `get_account_balances` or `get_balances_by_dimension` to see their size and split. Transaction lines come back inline through the connector, so pull detail only for a narrow slice (a few days, one location or one vendor) when a question needs it; a run pulls up to 50,000 lines into a file.
+7. `search_storage` for each input file: its name, folder and the earlier periods it appears in.
 
 Live sources (the connector's skill list, the workbook's **Instructions** and **Skills** sheets, the app's preview) win over the reference files. Without a connection, say so, draft from the **Skills** sheet and the person's answers, and mark every customer-specific value as one to confirm.
 
-## Ask for an example first
+The connector returns a file's name and link, not its contents; you read a file only when the person attaches it. CloseCore's agent opens the subsidiary's cloud storage itself during a run, so for a task it runs, a file's name and folder are enough to draft from, and a test run in a training workspace shows what the file holds. To read a file yourself, such as last period's workpaper, give the link `search_storage` returned and ask the person to attach it; ask for files you can link this way or that the person names.
 
-Ask whether the person has an example: a workbook of tasks they like, a task they run (for an edit, the task itself), or a before-and-after of a fixed task. Read it first and match its detail, names and conventions over the archetypes; their stated or remembered preferences win over this skill's defaults, so offer to remember new ones. A finished workpaper shows a result, not how it was made, so compare earlier periods' versions and ask where unexplained values come from.
+## Start from the outcome
+
+The person's outcome is the spec: what the task produces, what they do with it, and which judgments the agent makes on the way. Ask for it in their words first.
+
+Then ask whether they have an example: a workbook of tasks they like, a task they run (for an edit, the task itself), or a before-and-after of a fixed task. Match its detail, names and conventions over the archetypes; their stated or remembered preferences win over this skill's defaults, so offer to remember new ones.
+
+A finished workpaper is evidence of how someone reached a result, not a spec for the task: it can hold work done in systems the agent cannot reach and tabs carried over from earlier months. Take from it the sources, matching rules and kinds of items the outcome needs. Its individual items (each reconciling item, and the receipt, bill or invoice behind it) are examples of those kinds: the agent meets each period's items during the run and asks about only the ones its sources cannot place, so drafting needs no support for any one item, and an item's documents have no link to give, so each request would send the person searching. When the outcome depends on where a figure came from, ask for its source (a report, a system or a person) rather than the documents behind it. Where the outcome asks for less than the workpaper does, or for something different, the outcome wins. A task's review notes record each period's open items (a pending reimbursement, a bill awaiting approval): the agent lists such items in its report, and they add no inputs to the task.
 
 ## The interview
 
@@ -33,11 +40,14 @@ Ask these in one message, proposing answers the lookups already give; for an edi
 1. The deliverable and where it lands: a new workbook, a new version of an existing workbook, a journal entry or Sage Intacct import file, an email, or a conclusion in the conversation.
 2. The inputs and where each lives: a file in the task folder or elsewhere, ERP data, an email someone sends, or something only a person knows.
 3. For each input the agent cannot fetch, who supplies it and how: in the task's conversation, or by email to a named recipient.
-4. The checks that make the result right (totals that tie, ranges, counts) and what happens when one fails (usually, block the step and describe why).
-5. Who reviews, how often the task recurs, and when it is due.
-6. Who runs it: CloseCore's agent or, where the organization has the option, the preparer's own agent (and then which person prepares it). This is fixed once the task is created, so for an edit it is already decided.
+4. For each judgment the agent makes, such as coding an item or classifying a difference: the source it decides from (a coding list, how the same item was booked before, a convention it remembers from earlier runs) and when it asks a person instead.
+5. The checks that make the result right (totals that tie, ranges, counts) and what happens when one fails (usually, block the step and describe why).
+6. Who reviews, how often the task recurs, and when it is due.
+7. Who runs it: CloseCore's agent or, where the organization has the option, the preparer's own agent (and then which person prepares it). This is fixed once the task is created, so for an edit it is already decided.
 
-Non-ERP data is not automatically manual: files in connected cloud storage, last period's workbook and emailed replies are within reach, so check before making an input a human step. Never invent policy, tolerances, recipients or file names; ask.
+Non-ERP data is not automatically manual: files in connected cloud storage, last period's workbook and emailed replies are within reach, so check before making an input a human step. Take policy, tolerances, recipients and file names from the person or from what the lookups return, and ask for the rest. A judgment with a named source is an agent step that decides from that source and asks about only the items the source cannot place, so the person answers those items rather than writing a full rule set up front.
+
+Keep the task as small as its outcome. Its inputs are the ones the deliverable cannot be produced without; for a reconciliation, that is the two sources it ties, such as the statement and the ledger. The documents behind single transactions (receipts, bills, reimbursement reports) belong to the processes that recorded those transactions, and join the task only when the person makes them part of the outcome. When a step needs a person's judgment on an item, it asks for the decision itself, such as the account and department to book it to, and shows the item's date, amount and description; the person chooses what to look at to answer.
 
 ## Two kinds of step
 
@@ -81,7 +91,9 @@ Rehearse the run the same way, naming each step's source and where the agent wou
 
 ## Rehearse the run
 
-Before handing back, narrate the run, two or three lines per step: which specialist acts, or the agent itself for the conversation and email, and with which skill; the inputs and where each comes from; what the step leaves behind; and where the run would park (**Waiting for reply**, **Email approval needed**, **Waiting for email**, or a step blocked by a failed check). Rewrite or split any step the narration cannot explain; an input with no source is a missing human step.
+Before handing back, narrate the run, two or three lines per step: which specialist acts, or the agent itself for the conversation and email, and with which skill; the inputs and where each comes from; what the step leaves behind; and where the run would park (**Waiting for reply**, **Email approval needed**, **Waiting for email**, or a step blocked by a failed check). Rewrite or split any step the narration cannot explain. An input the deliverable needs with no source is a missing human step; an input it can do without leaves the task.
+
+For a task CloseCore's agent runs, questions about the data itself (what a file holds, whether the ledger ties, how many items fail to match) go to a test run, which answers them from the real files and ledger. Put to the person only what a test cannot show, such as a policy or a judgment call.
 
 ## Defaults to suggest, not impose
 
@@ -91,7 +103,7 @@ Suggest each once; drop it when the person works differently, since their safegu
 - **Email policy** set to **Approval** until the task has earned trust.
 - **Web access** off unless a step needs public reference data.
 - A **Manual** start for the first period, so a person starts and reviews the first run before a date or email trigger takes over.
-- A training workspace only while a task is still being shaped, before its template row exists; never publish a draft duplicating a template task, which would create a second recurring task.
+- A test in a training workspace before the first live run, while the task is still being shaped and before its template row exists; never publish a draft duplicating a template task, which would create a second recurring task.
 
 ## Hand the steps back
 
@@ -101,6 +113,7 @@ Return to the skill that called you:
 2. The numbered steps, each with a title and guidance.
 3. Suggested settings: who runs it (and, for the preparer's own agent, the preparer), folder, reviewer and due date, frequency, dependencies and, for CloseCore's agent, start mode, web access, approved email recipients (name and email) and email policy.
 4. Each human step with its channel and, for email, its recipient.
-5. Anything still to confirm.
+5. Anything still to confirm with the person.
+6. The questions a test run should answer, and a test period whose inputs exist.
 
-Reached directly, continue with the `author-import` skill for a workbook or the `manage-close` skill for a direct save.
+Reached directly, continue with the `author-import` skill for a workbook or the `manage-close` skill for a direct save or a test run.

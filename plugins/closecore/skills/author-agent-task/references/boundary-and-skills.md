@@ -12,6 +12,7 @@ Quote the two lists below when you turn part of a request into a human step or l
 - Read close data: other tasks and their status, review notes, custom reports built in CloseCore, journal entry drafts, close progress and task history.
 - Email one approved recipient at a time, wait for the reply, and read it and its attachments.
 - Ask in the task's conversation and wait for the answer, including files a person attaches.
+- Decide a value from a source the step names, such as coding an item the way the same payee was booked before, and ask about only the items that source cannot place.
 - Remember a settled convention for the next period of a recurring task.
 - Look up public reference data, such as an FX rate, when the task has **Web access** on.
 
@@ -24,7 +25,7 @@ Quote the two lists below when you turn part of a request into a human step or l
 - Move, delete or rename existing files, or change one other than as a new version that a person accepts.
 - Change other CloseCore records: other tasks, review notes, settings, other people's sign-offs, or its own steps.
 - Work in another subsidiary.
-- Decide a value, policy or threshold it was not given. It asks instead.
+- Decide a value, policy or threshold that neither the steps nor a source they name gives it. It asks instead.
 - Use the web when **Web access** is off, or send anything of the customer's out to the web.
 
 Anything on the second list becomes a human step or leaves the task.
@@ -46,7 +47,7 @@ The agent itself asks questions, sends email, runs agent reconciliations, keeps 
 
 - **Update a workbook** makes a new version of an existing xlsx file under its name, which a person accepts at sign-off; **Build a workbook** makes a new file; **Roll forward a workbook** only copies and relabels last period's file, so later steps do the real work.
 - **Read a spreadsheet** reads xlsx files and Google Sheets, **Read a CSV** reads CSV, TSV and text files, and **Read a PDF** reads PDFs and images, scans and handwriting included.
-- **Get transaction detail** puts up to 50,000 lines in a file the agent works on with code, to total, group and check them, pick out the lines a step asks for, or copy them into a workbook; name the account and narrow by dimension or amount when the volume is large.
+- **Get transaction detail** puts up to 50,000 lines in a file the agent works on with code, to total, group and check them, pick out the lines a step asks for, or copy them into a workbook; name the whole account, and narrow by dimension or amount only when a period holds more than 50,000 lines.
 - **Fetch standard reports** gets a standard report, one the ERP calculates itself, such as a P&L, balance sheet, cash flow statement or aging as of a date. When a step needs one, mention it rather than **Get balances** or **Get transaction detail**: on an ERP that offers standard reports, the agent never rebuilds one from balances or transactions. A custom report, one the team built on CloseCore's **Reporting** page, needs no skill: name the report in the step.
 - **Run a reconciliation** comes with any mention of an agent reconciliation, so mention the agent reconciliation itself.
 - **Request clarification** belongs on every human step that uses the conversation.
