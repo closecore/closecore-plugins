@@ -37,17 +37,33 @@ A finished workpaper is evidence of how someone reached a result, not a spec for
 
 Ask these in one message, proposing answers the lookups already give; for an edit, only those the change touches:
 
-1. The deliverable and where it lands: a new workbook, a new version of an existing workbook, a journal entry or Sage Intacct import file, an email, or a conclusion in the conversation.
+1. The deliverable and where it lands: a new workbook, a new version of an existing workbook, a journal entry (in a format from "Journal entries" below), an email, or a conclusion in the conversation.
 2. The inputs and where each lives: a file in the task folder or elsewhere, ERP data, an email someone sends, or something only a person knows.
 3. For each input the agent cannot fetch, who supplies it and how: in the task's conversation, or by email to a named recipient.
-4. For each judgment the agent makes, such as coding an item or classifying a difference: the source it decides from (a coding list, how the same item was booked before, a convention it remembers from earlier runs) and when it asks a person instead.
+4. For each judgment the agent makes, such as coding an item or classifying a difference: the source it decides from (rules kept in the workbook it rolls forward, a coding list, how the same item was booked before) and what happens to an item that source cannot place.
 5. The checks that make the result right (totals that tie, ranges, counts) and what happens when one fails (usually, block the step and describe why).
 6. Who reviews, how often the task recurs, and when it is due.
 7. Who runs it: CloseCore's agent or, where the organization has the option, the preparer's own agent (and then which person prepares it). This is fixed once the task is created, so for an edit it is already decided.
 
-Non-ERP data is not automatically manual: files in connected cloud storage, last period's workbook and emailed replies are within reach, so check before making an input a human step. Take policy, tolerances, recipients and file names from the person or from what the lookups return, and ask for the rest. A judgment with a named source is an agent step that decides from that source and asks about only the items the source cannot place, so the person answers those items rather than writing a full rule set up front.
+Non-ERP data is not automatically manual: files in connected cloud storage, last period's workbook and emailed replies are within reach, so check before making an input a human step. Take policy, tolerances, recipients and file names from the person or from what the lookups return, and ask for the rest. A judgment with a named source is an agent step that decides from that source and leaves to a person only the items the source cannot place, so the person settles those items rather than writing a full rule set up front.
 
 Keep the task as small as its outcome. Its inputs are the ones the deliverable cannot be produced without; for a reconciliation, that is the two sources it ties, such as the statement and the ledger. The documents behind single transactions (receipts, bills, reimbursement reports) belong to the processes that recorded those transactions, and join the task only when the person makes them part of the outcome. When a step needs a person's judgment on an item, it asks for the decision itself, such as the account and department to book it to, and shows the item's date, amount and description; the person chooses what to look at to answer.
+
+## Journal entries
+
+When the deliverable is a journal entry, offer the person each format `list_available_skills` lists, on equal terms and on Sage Intacct too, unless their preferences already pick one:
+
+- A **journal entry table** (`@prepare-je`) on a sheet of the task's workbook becomes a draft in CloseCore that a reviewer completes and posts to the ERP. It can hold a line the agent could not code, with those cells left open for the reviewer, and cannot be posted until they are filled in.
+- A **Sage Intacct import file** (`@prepare-intacct-je-import`) is a CSV the accountant imports in Intacct. Every line needs an account, so the items the agent could not code are listed beside the file.
+
+### Coding that books an entry
+
+Keep a coding step general and let the run bring each period's odd cases to a person: an open cell or a flag always reaches someone, while a wrong coding can pass review unnoticed. A step that codes items for an entry follows these rules:
+
+- **Evidence for each item.** A source codes an item only when it holds that same item, booked one way every time: the same payee with the same description, in the entries the step names (for a bank account, that account's own entries). A catch-all such as "everything else goes to receivables" is a guess: write one only when the person states it as their policy.
+- **Other systems first.** Name the journals and systems that post to the account, such as a bill-pay sync, AP, payroll or a card provider (the account's detail shows them). The task leaves their items to them, lists any not yet in the ledger as open, and sends an item that only might be theirs to a person.
+- **Open when unsure.** An item no source codes, one two sources code differently, or one that looks unusual even though a source codes it (a possible duplicate, a first-time payee, an amount far outside the usual range) goes on a journal entry table with its account and dimensions left open and filled yellow, and the step summary lists it with the coding the agent would suggest. With an import file, the item stays out of the file and the summary lists it. An item that may not belong on the entry at all stays off it and goes to a person. When the person would rather answer each period's questions before the entry is drafted, the step asks in the conversation instead.
+- **Rules in the workbook.** Suggest a **Coding rules** sheet in the workbook the task rolls forward each period: the agent codes from it first and adds the rules each period settles, so people read and correct them in one place.
 
 ## Two kinds of step
 

@@ -12,7 +12,7 @@ Quote the two lists below when you turn part of a request into a human step or l
 - Read close data: other tasks and their status, review notes, custom reports built in CloseCore, journal entry drafts, close progress and task history.
 - Email one approved recipient at a time, wait for the reply, and read it and its attachments.
 - Ask in the task's conversation and wait for the answer, including files a person attaches.
-- Decide a value from a source the step names, such as coding an item the way the same payee was booked before, and ask about only the items that source cannot place.
+- Decide a value from a source the step names, such as coding an item the way the same payee with the same description was booked before, and leave to a person only the items that source cannot place.
 - Remember a settled convention for the next period of a recurring task.
 - Look up public reference data, such as an FX rate, when the task has **Web access** on.
 
