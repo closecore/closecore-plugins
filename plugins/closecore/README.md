@@ -30,8 +30,9 @@ The plugin's only network endpoint is the CloseCore connector at
 `https://production-api.closecore.com/mcp`. Claude sends requests to it when you use a CloseCore
 tool. Those requests read data from your CloseCore
 organization (for example close tasks, reconciliations, ERP balances and transactions, reports,
-and connected AP bills) and, for write tools, change records in CloseCore. Tool results are
-returned to Claude in the conversation. CloseCore handles the data under its
+and connected AP bills) and, for write tools, change records in CloseCore. Approving an agent
+task email, or retrying one that failed to send, also sends that email to its recipients from
+CloseCore. Tool results are returned to Claude in the conversation. CloseCore handles the data under its
 [privacy policy](https://www.closecore.com/privacy).
 
 ## Documentation and support
