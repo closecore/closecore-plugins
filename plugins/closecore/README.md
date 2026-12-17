@@ -24,7 +24,7 @@ reconciliations, and create and run CloseCore agent tasks from a chat.
 ## Data and network access
 
 The plugin contains only skill instructions and the connector configuration. It runs no local
-code and has no hooks.
+code.
 
 The plugin's only network endpoint is the CloseCore connector at
 `https://production-api.closecore.com/mcp`. Claude sends requests to it when you use a CloseCore
