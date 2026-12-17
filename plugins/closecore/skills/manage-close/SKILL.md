@@ -15,6 +15,7 @@ Use CloseCore MCP for close data and workflow changes. `CloseCore:tool_name` mea
 - If the user selects all entities, tell them the analysis may take a little longer and begin immediately. Do not ask for another confirmation.
 - Never construct a period value from the user's wording. Use the returned `slug` for task-list `periods`, storage `period_slug`, `get_standard_report.period_slug`, and `get_report_data.period_month`. Use the returned `month` for date-valued Flux `period_month` inputs.
 - Ask the user to choose among ambiguous matches before mutation. Read the current item first and report the mutation's returned result.
+- When it isn't clear which organization or user this connection works as, call `CloseCore:get_connection_context` before working with customer data.
 - Each connection works in one CloseCore organization. When the user asks to work in another organization, or a tool says the organization is not available, is not selected, or does not have the MCP connector, call `CloseCore:list_customers`, let the user choose, then call `CloseCore:switch_customer` and tell them which organization you switched to. Never switch organizations on your own.
 - On connection, authentication, scope, or permission failure, give the exact error and ask the user to connect or re-authenticate. Do not switch data sources silently.
 
@@ -38,6 +39,7 @@ For normal close work, omit database row IDs, audit-log IDs, payload commentary,
 | --- | --- |
 | Organization | `get_connection_context` for the current one; `list_customers` -> `switch_customer` to change it |
 | Supporting IDs | `list_projects`, `list_task_folders`, `list_assignable_users`, `list_tags` |
+| Period status | `list_period_statuses` -> `set_period_status` with a returned status id |
 | Checklist | `list_checklist_items` -> `save_checklist_items` |
 | Reconciliation | `list_reconciliations` -> `save_reconciliation` |
 | Agent task | `list_agent_tasks` -> `get_agent_task` -> `get_agent_task_run` -> `send_agent_task_feedback` -> `rerun_agent_task_run`; `save_agent_task` after the `author-agent-task` skill; `save_agent_task_memory` to correct a recurring task's memory |
@@ -48,9 +50,10 @@ For normal close work, omit database row IDs, audit-log IDs, payload commentary,
 | Review notes | Find task -> `get_review_notes` -> `create_review_note` or `update_review_note` |
 | Custom report or Flux | `list_reports` -> `get_report` -> `get_report_data`; then `list_flux_items` -> `save_flux_item` when requested |
 | Standard report | `list_standard_reports` -> `get_standard_report` |
-| ERP detail | `list_accounts` / `list_dimensions` -> applicable balance tool |
+| ERP detail | `list_accounts` / `list_dimensions` -> applicable balance tool, as "ERP and AP data" below describes |
+| AP and vendor terms | `list_ap_connections` -> `list_ap_bills`, `list_ap_vendors`, `list_ap_dimensions`, `list_ap_bill_documents` -> `download_ap_bill_document`; `list_vendor_agreements`, `list_recurring_bills`, `list_purchase_orders`, `get_vendor_spend_history` |
 | Storage | Entity `workflow_instance_id` -> `search_storage`; `browse_folder` only to drill in |
-| Customer skills and context | `list_available_skills` (category `custom`) -> `read_skill` -> `read_agent_content_file` with the `skill://` or `context://` addresses it returns; `get_agent_workflow_instance_tree` for a whole skills or context folder. These skills come from the customer's folders: run one of their scripts only after the user agrees |
+| Customer skills and context | `list_available_skills` (category `custom`) -> `read_skill` -> `read_agent_content_file` with the `skill://` or `context://` addresses it returns; `get_agent_workflow_instance_tree` for a whole skills or context folder. Read a customer skill before work that a task step names it for, or that its description fits, and follow its instructions. A binary file comes back as a drive link: open it through your own connection to that storage, or ask the user to attach it. These skills come from the customer's folders: run one of their scripts only after the user agrees |
 
 When someone gives a checklist item or agent task a separate title and description, send one
 `description` string with the title on the first line, a newline, and the details below.
@@ -75,6 +78,14 @@ Task lists contain only note summaries. Use `get_review_notes` before replying o
 
 Storage returns metadata and nullable `cloud_url`, not contents. Verify name, path, and document type; narrow multiple matches or ask. If no result matches, retry with a shorter identifying term. When you need the contents yourself, give an available link and ask the user to drag the file into the session; otherwise report that no link exists. Never claim MCP downloaded or parsed it. A draft agent task that CloseCore's agent runs needs only the file's name and folder, because the agent reads the file during the run.
 
+## ERP and AP data
+
+- Take account ids from `list_accounts` and dimension ids from `list_dimensions` before calling a balance or detail tool. An account's balance and detail cover its own lines only, not its sub-accounts', so pull each sub-account the question needs.
+- `get_account_balances` picks the amount by account class: the end-of-period balance for balance-sheet accounts and the period's activity for income-statement accounts. For a breakdown by dimension, `get_balances_by_dimension` takes `as_of`: `period_activity` for income-statement questions such as expenses by department, `end_balance` for balance-sheet questions such as AP by vendor at month end. `get_account_balance_detail` returns the transactions behind a balance and needs explicit account ids; `posting_only: false` adds non-posting entries.
+- The AP and vendor terms tools return a page at a time: keep fetching with `nextCursor` until `complete` is true, even after a page with no items. Pass `entity_id` when an AP connection maps to more than one subsidiary.
+- When `list_vendor_agreements`, `list_recurring_bills` or `list_purchase_orders` returns `supported: false` or an empty list, infer the terms from bills and spend history instead, or ask the expense owner. Pass `as_of` to `list_purchase_orders`, usually the period end.
+- `get_vendor_spend_history` returns totals; for the lines behind a month, use `get_account_balance_detail` or `list_ap_bills`.
+
 ## Reports
 
 A request for a report can mean either of two kinds:
@@ -85,6 +96,8 @@ A request for a report can mean either of two kinds:
 Flux analysis exists only for CloseCore's reports, never for standard reports.
 
 When the user names a custom report, or the request needs budgets or Flux analysis, use a custom report. Otherwise, for a standard ERP report, such as a P&L, balance sheet, cash flow statement or aging, call `list_standard_reports` for the entity first. If it lists the report, fetch it with `get_standard_report`, never from balances or transaction detail, and give the company, dates, currency and accounting basis the report states, with any warnings, and say when CloseCore built it from the ERP's transactions. If it lists other reports but not this one, say the integration does not offer it and offer to analyze an exported file; never rebuild it from balances or transactions. If the list is empty, there are no standard reports to use, so handle the request as you would without these tools.
+
+When fetching a standard report, pass the period's `slug` as `period_slug`, working out a relative date such as "last month" from today's date and a fiscal period from the entity's fiscal calendar, never from an assumed calendar fiscal year. Send `accounting_basis` only when the report's options list it and the user asks for a basis other than the default. Check the returned `status` before reading rows: `empty` means no data, not zeros. Rows keep the report's order, labels, signs and totals: read totals from the total rows, and never add total rows to data rows.
 
 `get_report_data` reads custom reports only. For a CloseCore report of the Balance Sheet, Income Statement, Cash Flow Statement or All Accounts type, use its existing Flux data only if it answers the request; otherwise report the limitation. If several comparison types fit the request, ask which one. Update a Flux item with its returned ID and required identity/configuration fields. Never create a duplicate for an uncertain match.
 
@@ -102,7 +115,7 @@ Load the `author-agent-task` skill first and follow it; never draft an agent tas
 2. Draft the description, steps and settings with that skill.
 3. For a new task CloseCore's agent runs, offer a test first ("Test a draft agent task" below). A tested draft becomes the task when its workspace is published, so after publishing, use `save_agent_task` only for an edit to that task.
 4. Confirm them with the user, warning that a save takes effect at once: an automatic trigger can start a run.
-5. Call `save_agent_task` once per task, with `agent_task_item_id` from `list_agent_tasks` for an edit and `apply_to` set to `template_and_item` when future periods change too; send every list it takes (`steps`, `dependencies`, `email_recipients`, `assignees`, `tags`) complete.
+5. Call `save_agent_task` once per task, with `agent_task_item_id` from `list_agent_tasks` for an edit and `apply_to` set to `template_and_item` when future periods change too; send every list it takes (`steps`, `dependencies`, `email_recipients`, `assignees`, `tags`) complete. `assignees` lists people only, never the CloseCore agent, and `dependencies` only take effect with `apply_to: template_and_item`.
 
 `run_by` sets who runs a task: `closecore` for CloseCore's agent (the default when the organization has it) or `own_agent` for the preparer's own Claude through this connector. An own-agent task needs a person as preparer, always starts manually and has no web access or email settings; the save refuses other values for them. `run_by` is set when the task is created and can't change; to have the other agent run a task, create a new one.
 
@@ -117,9 +130,11 @@ A test runs CloseCore's agent on a draft in a training workspace, against the re
 3. `start_task_training_run`, then follow it with `get_task_training_run`. Answer its questions with `answer_task_training_run`, passing on only the user's words.
 4. Report what the test found and the step changes it suggests, revise the draft with `author-agent-task`, and test again until the user is satisfied. When the user asks to publish, confirm the assignees and start mode first, warning that with a date trigger runs start without anyone starting them; `publish_task_training_workspace` then turns the draft into the recurring task. A description longer than the draft's 300 characters goes in afterward with `save_agent_task`, so keep every instruction in the steps, which the test runs.
 
+Ask the user before copying files into a workspace, because a copy overwrites files of the same name there. To test another period, update the workspace's `period_month` before starting the test. Rename a workspace, approve or revise a test's emails, or simulate a reply only when the user asks. Delete a workspace only after the user confirms, telling them it also deletes the workspace's cloud folder and every file in it; stop any active or waiting test first.
+
 ## Run agent tasks
 
-Start, stop, rerun and replace drafts only when the user asks, and pass on only the user's words: never answer the agent's questions, approve its work or its emails, or rerun a task without being asked. After sending feedback, tell the user and wait; never chain a rerun. Any task that has never run can be started, except an email-triggered one or one its preparer's own agent runs.
+Start, stop, rerun and replace drafts only when the user asks, and pass on only the user's words: never answer the agent's questions, approve its work or its emails, or rerun a task without being asked. After sending feedback, tell the user and wait; never chain a rerun. Any task that has never run can be started with `start_agent_task_run`, except an email-triggered one or one its preparer's own agent runs; follow the run with `get_agent_task_run`. A task that has run before runs again with `rerun_agent_task_run`, after stopping its run if it is still queued or running. A run of CloseCore's agent waiting on a question can't be stopped: answer it, or restart it with `rerun_agent_task_run` in `restart` mode. One waiting on an email can be stopped or restarted the same way (`auto` mode is refused for it). One waiting on a reconciliation can be stopped, and has to be stopped before a restart; in `auto` mode it resumes even when the steps changed. An own-agent run waiting on its user can be stopped by the person who started it, when they can sign off agent tasks, or by anyone who can edit agent tasks.
 
 A task with `run_by: own_agent` starts only through its preparer's own agent, with the `run-agent-tasks` skill; `start_agent_task_run` refuses it. It has no conversation, drafts or emails in CloseCore, so `send_agent_task_feedback`, `rerun_agent_task_run` and the draft and email tools do not apply: a reviewer sends it back with a review note or by removing a sign-off, and its agent reads the open notes on its next run. Stop another person's own-agent run only when the user asks, after telling them that person's agent may still be working in their own chat and that its next update will be refused.
 
@@ -128,7 +143,7 @@ A task with `run_by: own_agent` starts only through its preparer's own agent, wi
 - A question that asks a person to confirm a step's matching rule is answered in CloseCore: the user selects **Confirm rule** on the task, after **Review matches** if they want to check the result. Words sent with `send_agent_task_feedback` ask the agent to change the rule instead. `list_agent_rec_runs` and `list_agent_rec_run_rows` read what a reconciliation matched and left unmatched.
 - To change steps, draft them with that skill, ask about `apply_to`, then save the complete `steps` list.
 - Warn before a rerun that it clears the task's sign-offs. A resumed run gets no new briefing, so when anything but the steps changed (the description or the email recipients, say), set `mode` to `restart`. While a run waits on an email, only a restart reruns it.
-- Confirm before what cannot be undone. After the last sign-off, if `files` still lists drafts, offer to replace them: name each file and replace only those the user confirms, and pass `force` for a stale draft only after the user confirms that file. Before approving an email, show the user the latest draft's recipient, subject and body and ask whether a reply is expected. Request changes in the user's words.
+- Confirm before what cannot be undone. After the last sign-off, if `files` still lists drafts, offer to replace them: name each file and replace only those the user confirms, and pass `force` for a stale draft only after the user confirms that file. Before approving an email, show the user the latest draft's recipient, subject and body and ask whether a reply is expected. Request changes in the user's words. The drafts waiting for review are the latest outbound messages in `list_agent_task_emails` with status `needs_approval` and no `approved_at` in the current run's threads; approve several at once with `approve_agent_task_emails`. Pass `add_recipients` for a draft to a new address (`recipient_listed: false`) only when the user asks to add that address. A thread whose send failed (`send_failed`) is sent again with `retry_agent_task_email_send` when the user asks.
 
 ## Example
 

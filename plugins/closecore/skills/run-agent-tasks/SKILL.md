@@ -60,7 +60,7 @@ When the start is refused:
 
 ## Files
 
-Save a file in the task's folder in the customer's storage (the briefing gives its path) through your own connection to that storage; without one, give the user the file and ask them to save it there. Then call `refresh_task_folder` with `agent_task_item_id`, find the file in the returned `documents`, and pass its `document_id` in `document_ids` on the step's report. `document_ids` replace the step's earlier list, so pass every document of the step together; a report without them keeps the list. If the refresh is refused, for permission or with a "Duplicate anchors" conflict over the tags in the folder's files, name the file and its path in the step's summary instead; the file appears in CloseCore at the next scheduled sync.
+Save a file in the task's folder in the customer's storage (the briefing gives its path) through your own connection to that storage; without one, give the user the file and ask them to save it there. Then call `refresh_task_folder` with `agent_task_item_id`, find the file in the returned `documents`, and pass its `document_id` in `document_ids` on the step's report. `document_ids` replace the step's earlier list, so pass every document of the step together; a report without them keeps the list. When the refresh returns `tagging_issues` (a reconciliation tag in a file that is duplicated, invalid or unmatched), tell the user. If the refresh is refused, for permission or with a "Duplicate anchors" conflict over the tags in the folder's files, name the file and its path in the step's summary instead; the file appears in CloseCore at the next scheduled sync.
 
 ## Finish, memory and sign-off
 
