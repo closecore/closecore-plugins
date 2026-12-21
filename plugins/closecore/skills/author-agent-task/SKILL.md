@@ -103,6 +103,13 @@ A task set to run by **Your own agent** is worked by its preparer's own Claude t
 - Files the task produces go in the task's folder in the customer's cloud storage, and the agent refreshes the folder through the connector. Nothing waits under **Agent Files** for acceptance.
 - The preparer is a person, and the task always starts manually, with no web access or email settings; of the defaults below, only the human reviewer applies.
 
+When the preparer's agent already does the work with a method of its own (scripts, a rules file, a pipeline), the task wraps that method instead of restating it, so the two cannot drift apart:
+
+- Each step names a stage of the method, what the stage leaves behind, and what its report shows: the source of each figure and the checks it passed.
+- Suggest moving the rules a reviewer should be able to read (policies, thresholds, rulings people have made) into a customer skill or a context folder's README.md, which the steps name. The method's code stays with the agent.
+- The deliverables go to the task's folder, in place of wherever the method saves them today.
+- An agent that runs unattended has no one in its chat to answer a question. Its human steps report the step blocked with the question, and a reviewer answers in a review note on the task, which the next run reads.
+
 Rehearse the run the same way, naming each step's source and where the agent would ask its user. `references/boundary-and-skills.md` says what else changes for these tasks.
 
 ## Rehearse the run
