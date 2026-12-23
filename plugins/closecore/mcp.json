@@ -3,7 +3,19 @@
   "mcpServers": {
     "closecore": {
       "type": "streamable-http",
-      "url": "https://production-api.closecore.com/mcp"
+      "url": "https://production-api.closecore.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://auth.closecore.com/oauth/2.1/authorize",
+            "tokenUrl": "https://auth.closecore.com/oauth/2.1/token",
+            "client": {
+              "mode": "cimd"
+            }
+          }
+        }
+      }
     }
   }
 }

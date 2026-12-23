@@ -5,7 +5,7 @@ description: 'Use when the user asks to run one or more CloseCore agent tasks wi
 
 # Run CloseCore agent tasks with your own agent
 
-An own-agent task (`run_by: own_agent`) is a CloseCore agent task that its preparer runs with their own Claude through the CloseCore connector. You do the work in this chat and report it to CloseCore, where reviewers check it and people sign off. Only a preparer can run one. Talk to the user in the app's words (Running, Waiting for reply, Stopped, Failed, Done), without tool or property names.
+An own-agent task (`run_by: own_agent`) is a CloseCore agent task that its preparer runs with their own agent through the CloseCore connector. You do the work in this chat and report it to CloseCore, where reviewers check it and people sign off. Only a preparer can run one. Talk to the user in the app's words (Running, Waiting for reply, Stopped, Failed, Done), without tool or property names.
 
 ## Which tasks
 

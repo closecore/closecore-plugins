@@ -5,7 +5,7 @@ description: 'Use when the user asks which CloseCore agent tasks they can run wi
 
 # List your own-agent tasks
 
-An own-agent task is a CloseCore agent task set to run by **Your own agent** (`run_by: own_agent`): its preparer runs it with their own Claude through the CloseCore connector. This skill lists the tasks the user prepares and changes nothing; running them belongs to the `run-agent-tasks` skill.
+An own-agent task is a CloseCore agent task set to run by **Your own agent** (`run_by: own_agent`): its preparer runs it with their own agent through the CloseCore connector. This skill lists the tasks the user prepares and changes nothing; running them belongs to the `run-agent-tasks` skill.
 
 ## Find the user and the period
 

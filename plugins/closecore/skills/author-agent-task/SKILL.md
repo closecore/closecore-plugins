@@ -95,7 +95,7 @@ title initially. A run always receives the entire briefing.
 
 ## Steps for the preparer's own agent
 
-A task set to run by **Your own agent** is worked by its preparer's own Claude through the CloseCore connector, from the preparer's own chat. The steps are its briefing, so write them for that agent:
+A task set to run by **Your own agent** is worked by its preparer's own agent through the CloseCore connector, from the preparer's own chat. The steps are its briefing, so write them for that agent:
 
 - Mention only the customer's own skills (category `custom` in `list_available_skills`). The preparer's agent loads one with `read_skill` before its step. Built-in skills and agent reconciliations are CloseCore's agent's procedures, and the preparer's agent sees only their names, so write that method out instead; drop those mentions when you adapt an archetype.
 - Any data source is fair: what the CloseCore connector reads (ERP balances and detail, close data, the connected storage's folders) and whatever the agent reaches through its own connections. Name each source, so its reports can say where each figure came from.
