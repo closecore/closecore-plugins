@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "closecore",
-  "version": "1.6.11",
+  "version": "1.6.12",
   "description": "Analyze and manage the accounting close with CloseCore.",
   "author": {
     "name": "CloseCore",
@@ -20,7 +20,7 @@
       "interface": {
         "displayName": "CloseCore",
         "shortDescription": "Manage your accounting close",
-        "longDescription": "Analyze and manage the accounting close with CloseCore.",
+        "longDescription": "CloseCore helps accounting teams manage the month-end close. Connect your CloseCore account to check close progress, look into balances and update close work from a chat.\n\nWhat you can do:\n- See which checklist tasks and reconciliations are late, unassigned or waiting for review.\n- Look up ERP account balances and transaction detail, and read reports and flux analyses.\n- Read bills and attachments from a connected accounts payable system.\n- Update tasks, reconciliations, assignees and due dates.\n- Add and resolve review notes, save flux explanations, and link existing journal entries to tasks.\n- Set up, run and review CloseCore agent tasks, including the emails they draft.\n\nWho it's for: controllers, accounting managers, accountants and reviewers at companies that use CloseCore.\n\nWhat you need: a CloseCore account in an organization with the MCP connector turned on. What you can see and change follows your existing CloseCore permissions. Some features depend on your plan and on the systems your organization has connected.\n\nGood to know:\n- CloseCore can't post journal entries to your ERP through this plugin.\n- Changes you make here are saved in CloseCore. Approving an agent task's email sends it to its recipients.\n- Signing off tasks from a chat is off unless an administrator turns it on.\n- CloseCore can find your close files and link to them, but it can't open or edit every file in your cloud storage.\n- Check figures and explanations before you rely on them.",
         "developerName": "CloseCore",
         "category": "Productivity",
         "capabilities": [
