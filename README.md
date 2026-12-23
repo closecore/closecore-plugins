@@ -8,9 +8,10 @@ The CloseCore plugin bundles the CloseCore connector and skills. These steps wor
 web and Claude Desktop. Pick the section that matches your Claude plan and how you want to install
 the plugin: from this GitHub repository, or from a zip file when you do not have a GitHub account.
 
-The plugin's three skills install together and work as a set: `manage-close` for work through the
-connector, `author-import` for preparing the bulk import workbooks, and `author-agent-task`,
-which both use to write agent task steps.
+The plugin's five skills install together and work as a set: `manage-close` for work through the
+connector, `author-import` for preparing the bulk import workbooks, `author-agent-task`, which both
+use to write agent task steps, and `list-agent-tasks` and `run-agent-tasks` for the agent tasks you
+run with your own agent.
 
 - Marketplace repository: `https://github.com/closecore/closecore-plugins`
 - Latest plugin zip: `https://production-api.closecore.com/api/mcp/plugin`
@@ -96,5 +97,22 @@ Steps for each member:
 Uploaded plugins do not update on their own. When CloseCore releases a new version, remove the
 plugin and upload the new file.
 
-The ChatGPT and Codex manifests are included for compatibility testing. CloseCore currently only
-provides customer setup instructions for Claude.
+## Install in ChatGPT
+
+A ChatGPT workspace admin imports this repository once, then each member connects CloseCore in the
+ChatGPT desktop app. See the [ChatGPT setup steps](https://docs.closecore.com/ai/mcp#chatgpt).
+
+## Install in Codex CLI
+
+1. In a terminal, add this marketplace and install the plugin:
+
+   ```bash
+   codex plugin marketplace add https://github.com/closecore/closecore-plugins
+   codex plugin add closecore@closecore-plugins
+   ```
+
+2. Run `codex mcp login closecore`, complete the CloseCore sign-in in your browser, choose your
+   organization, and approve the requested access.
+3. Start Codex and ask about your close.
+
+To get a new version, run `codex plugin marketplace upgrade closecore-plugins` and restart Codex.
